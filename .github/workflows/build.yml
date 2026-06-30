@@ -1,0 +1,31 @@
+name: Build WDMS Attendance Services
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Unzip source
+        shell: powershell
+        run: |
+          Expand-Archive -Path "WDMS_Attendance_WindowsServices.zip" -DestinationPath "buildsource" -Force
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build solution
+        run: msbuild buildsource\WDMSAttendanceServices.sln /p:Configuration=Release /p:Platform="Any CPU"
+
+      - name: Upload EXE output
+        uses: actions/upload-artifact@v4
+        with:
+          name: WDMS-Attendance-Services-EXE
+          path: |
+            buildsource\WDMSQueueLoaderService\bin\Release\*
+            buildsource\WDMSQueueProcessorService\bin\Release\*
